@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — HAIRBYY.SK</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root{--black:#0C0C0C;--dark:#181818;--terra:#6B3528;--gold:#C09060;--cream:#F6F3EE;--soft:#EDE8DF;--white:#FAFAF8;--gray:#888;--fd:'Cormorant Garamond',Georgia,serif;--fb:'Jost',sans-serif}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:var(--fb);background:var(--cream);color:var(--dark);min-height:100vh}
+
+    /* LOGIN */
+    .login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--dark)}
+    .login-box{background:var(--black);padding:48px 40px;width:100%;max-width:380px;text-align:center;border-top:2px solid var(--terra)}
+    .login-logo{font-family:var(--fd);font-size:2rem;font-weight:300;letter-spacing:5px;color:var(--white);margin-bottom:4px}
+    .login-sub{font-size:.62rem;letter-spacing:3px;text-transform:uppercase;color:var(--gray);margin-bottom:36px}
+    .login-inp{width:100%;padding:14px 16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);color:var(--white);font-family:var(--fb);font-size:.9rem;outline:none;margin-bottom:12px;transition:border-color .2s}
+    .login-inp:focus{border-color:var(--gold)}
+    .login-inp::placeholder{color:rgba(255,255,255,.3)}
+    .login-btn{width:100%;padding:14px;background:var(--terra);border:none;color:var(--white);font-family:var(--fb);font-size:.72rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:background .2s}
+    .login-btn:hover{background:var(--gold)}
+    .login-err{color:#ef9a9a;font-size:.8rem;margin-top:12px;min-height:1.2em}
+
+    /* ADMIN MAIN */
+    .admin-wrap{display:none;min-height:100vh;background:var(--cream)}
+    .admin-wrap.show{display:block}
+    .admin-header{background:var(--dark);padding:0 40px;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100}
+    .admin-logo{font-family:var(--fd);font-size:1.3rem;font-weight:400;letter-spacing:3px;color:var(--white);text-decoration:none}
+    .admin-logo span{color:var(--gold)}
+    .admin-nav{display:flex;gap:4px}
+    .anav-btn{padding:8px 18px;background:none;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.6);font-family:var(--fb);font-size:.65rem;font-weight:500;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all .2s}
+    .anav-btn.active{background:var(--terra);border-color:var(--terra);color:var(--white)}
+    .anav-btn:hover{border-color:var(--gold);color:var(--gold)}
+    .logout-btn{padding:8px 16px;background:none;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.4);font-family:var(--fb);font-size:.62rem;letter-spacing:1px;cursor:pointer;transition:all .2s;margin-left:16px}
+    .logout-btn:hover{border-color:#ef9a9a;color:#ef9a9a}
+
+    /* TABS */
+    .admin-tabs{padding:0 40px;background:var(--white);border-bottom:1px solid var(--soft);display:flex;align-items:center;gap:0}
+    .view-section{display:none;padding:40px}
+    .view-section.show{display:block}
+
+    /* RÉSERVATIONS */
+    .resa-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;align-items:start}
+    .resa-col h3{font-size:.65rem;font-weight:700;letter-spacing:3px;text-transform:uppercase;margin-bottom:16px;padding-bottom:12px;border-bottom:2px solid}
+    .col-attente h3{color:#F59E0B;border-color:#F59E0B}
+    .col-acceptees h3{color:#10B981;border-color:#10B981}
+    .col-refusees h3{color:#EF4444;border-color:#EF4444}
+    .resa-card{background:var(--white);padding:20px;margin-bottom:14px;border-left:3px solid transparent;transition:box-shadow .2s}
+    .resa-card:hover{box-shadow:0 4px 16px rgba(0,0,0,.08)}
+    .resa-card.attente{border-left-color:#F59E0B}
+    .resa-card.accepte{border-left-color:#10B981}
+    .resa-card.refuse{border-left-color:#EF4444}
+    .rc-nom{font-family:var(--fd);font-size:1.15rem;font-weight:500;color:var(--dark);margin-bottom:2px}
+    .rc-svc{font-size:.78rem;font-weight:600;color:var(--terra);margin-bottom:10px;letter-spacing:.5px}
+    .rc-info{font-size:.82rem;font-weight:300;color:var(--gray);line-height:1.7;margin-bottom:12px}
+    .rc-info span{color:var(--dark);font-weight:400}
+    .rc-badge{display:inline-block;padding:3px 10px;font-size:.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px}
+    .badge-attente{background:#FEF3C7;color:#92400E}
+    .badge-accepte{background:#D1FAE5;color:#065F46}
+    .badge-refuse{background:#FEE2E2;color:#991B1B}
+    .rc-capture a{font-size:.75rem;color:var(--gold);text-decoration:none;display:inline-flex;align-items:center;gap:4px}
+    .rc-capture a:hover{text-decoration:underline}
+    .rc-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+    .btn-accept{padding:8px 16px;background:#10B981;border:none;color:var(--white);font-family:var(--fb);font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:background .2s}
+    .btn-accept:hover{background:#059669}
+    .btn-refuse{padding:8px 16px;background:#EF4444;border:none;color:var(--white);font-family:var(--fb);font-size:.65rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;transition:background .2s}
+    .btn-refuse:hover{background:#DC2626}
+    .btn-delete{padding:8px 14px;background:#F3F4F6;border:none;color:#6B7280;font-family:var(--fb);font-size:.65rem;font-weight:600;cursor:pointer;transition:background .2s}
+    .btn-delete:hover{background:#E5E7EB}
+    .empty-col{font-size:.82rem;color:var(--gray);font-style:italic;text-align:center;padding:24px 0}
+
+    /* BLOCAGE CRÉNEAUX */
+    .block-sec{max-width:1000px}
+    .week-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;flex-wrap:wrap;gap:14px}
+    .week-header h3{font-family:var(--fd);font-size:1.8rem;font-weight:400}
+    .wknav{display:flex;align-items:center;gap:12px}
+    .wkbtn{padding:9px 18px;background:var(--dark);border:none;color:var(--white);font-size:.85rem;cursor:pointer;transition:background .2s}
+    .wkbtn:hover{background:var(--terra)}
+    .wklabel{font-size:.8rem;font-weight:500;min-width:140px;text-align:center}
+    .cal-wrap{overflow-x:auto}
+    .cal{display:grid;grid-template-columns:80px repeat(7,1fr);gap:3px;min-width:600px}
+    .ch{background:var(--dark);color:var(--white);padding:12px 6px;text-align:center;font-size:.62rem;font-weight:600;letter-spacing:1px;text-transform:uppercase}
+    .ct{background:#D1D5DB;padding:10px;font-size:.72rem;font-weight:600;color:var(--dark);display:flex;align-items:center;justify-content:center}
+    .cs{padding:10px 4px;text-align:center;font-size:.68rem;cursor:pointer;transition:all .18s;min-height:46px;display:flex;align-items:center;justify-content:center;font-weight:600;border:2px solid transparent}
+    .cs.dispo{background:#D1FAE5;color:#065F46}.cs.dispo:hover{background:#A7F3D0}
+    .cs.bloque{background:#FEE2E2;color:#991B1B}.cs.bloque:hover{background:#FECACA}
+    .cs.pris{background:#FEF3C7;color:#92400E;cursor:default}
+    .cs.passe{background:#F3F4F6;color:#9CA3AF;cursor:default}
+    .cal-legend{display:flex;gap:20px;margin-top:18px;flex-wrap:wrap}
+    .leg{display:flex;align-items:center;gap:8px;font-size:.74rem}
+    .ld{width:10px;height:10px;border-radius:50%}
+    .ld.d{background:#10B981}.ld.b{background:#EF4444}.ld.p{background:#F59E0B}
+    .cal-note{margin-top:12px;font-size:.72rem;color:var(--gray);font-style:italic}
+
+    /* STATS */
+    .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:36px}
+    .stat-card{background:var(--white);padding:24px;text-align:center}
+    .stat-n{font-family:var(--fd);font-size:3rem;font-weight:300;line-height:1}
+    .stat-l{font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--gray);margin-top:6px}
+
+    @media(max-width:768px){
+      .resa-cols{grid-template-columns:1fr}
+      .admin-tabs{overflow-x:auto}
+      .view-section{padding:20px}
+      .admin-header{padding:0 20px}
+    }
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="login-wrap">
+  <div class="login-box">
+    <div class="login-logo">HAIRBYY.SK</div>
+    <p class="login-sub">Espace administration</p>
+    <input type="password" class="login-inp" id="lpwd" placeholder="Mot de passe" onkeypress="if(event.key==='Enter')login()">
+    <button class="login-btn" onclick="login()">Se connecter</button>
+    <p class="login-err" id="lerr"></p>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div class="admin-wrap" id="admin-wrap">
+  <header class="admin-header">
+    <a href="index.html" class="admin-logo">HAIRBYY<span>.SK</span></a>
+    <div style="display:flex;align-items:center">
+      <div class="admin-nav">
+        <button class="anav-btn active" onclick="showView('reservations',this)">Réservations</button>
+        <button class="anav-btn" onclick="showView('agenda',this)">Bloquer créneaux</button>
+      </div>
+      <button class="logout-btn" onclick="logout()">Déconnexion</button>
+    </div>
+  </header>
+
+  <!-- VUE RÉSERVATIONS -->
+  <div class="view-section show" id="view-reservations">
+    <div class="stats-grid" id="stats-grid"></div>
+    <div class="resa-cols">
+      <div class="resa-col col-attente">
+        <h3>🟡 En attente <span id="count-attente">(0)</span></h3>
+        <div id="list-attente"></div>
+      </div>
+      <div class="resa-col col-acceptees">
+        <h3>🟢 Acceptées <span id="count-accepte">(0)</span></h3>
+        <div id="list-accepte"></div>
+      </div>
+      <div class="resa-col col-refusees">
+        <h3>🔴 Refusées <span id="count-refuse">(0)</span></h3>
+        <div id="list-refuse"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- VUE AGENDA / BLOCAGE -->
+  <div class="view-section" id="view-agenda">
+    <div class="block-sec">
+      <div class="week-header">
+        <div>
+          <h3>Bloquer des créneaux</h3>
+          <p style="font-size:.82rem;color:var(--gray);margin-top:4px">Cliquez pour bloquer ou débloquer un créneau</p>
+        </div>
+        <div class="wknav">
+          <button class="wkbtn" onclick="changeWeek(-1)">◀</button>
+          <span class="wklabel" id="wklabel"></span>
+          <button class="wkbtn" onclick="changeWeek(1)">▶</button>
+        </div>
+      </div>
+      <div class="cal-wrap"><div class="cal" id="cal"></div></div>
+      <div class="cal-legend">
+        <div class="leg"><div class="ld d"></div><span>Disponible — cliquer pour bloquer</span></div>
+        <div class="leg"><div class="ld b"></div><span>Bloqué — cliquer pour débloquer</span></div>
+        <div class="leg"><div class="ld p"></div><span>Créneau avec réservation</span></div>
+      </div>
+      <p class="cal-note">✓ Sauvegardé automatiquement</p>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ─── CONFIG ─── */
+const DEMO = true;
+const ADMIN_PWD = "hbsk2025"; // Changer le mot de passe ici
+const TIMES = ['10:00','14:00','18:00','20:00'];
+const JOURS = ['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'];
+
+/* ─── DEMO DATA (pour rendre le panneau vivant à la démo) ─── */
+function seedDemoData() {
+  const existing = JSON.parse(localStorage.getItem('hbsk_reservations') || '[]');
+  if (existing.length > 0) return;
+  const demo = [
+    {id:1001,service:"Knotless Braids Medium — 65€",date:"2025-07-14",heure:"14:00",nom:"Aissatou Diallo",tel:"0612345678",email:"aissatou@email.com",capture:"screenshot_paypal.png",statut:"en attente",createdAt:"2025-07-10T09:30:00Z"},
+    {id:1002,service:"Fulani Long — 75€",date:"2025-07-15",heure:"10:00",nom:"Mariama Bah",tel:"0698765432",email:"mariama@email.com",capture:"paiement.jpg",statut:"en attente",createdAt:"2025-07-10T14:00:00Z"},
+    {id:1003,service:"Nattes collées avec modèle — 40€",date:"2025-07-12",heure:"18:00",nom:"Fatou Camara",tel:"0645123789",email:"fatou@email.com",capture:"screen.png",statut:"accepté",createdAt:"2025-07-09T10:00:00Z"},
+  ];
+  localStorage.setItem('hbsk_reservations', JSON.stringify(demo));
+}
+
+/* ─── LOGIN ─── */
+function login() {
+  const pwd = document.getElementById('lpwd').value;
+  if (pwd === ADMIN_PWD) {
+    document.getElementById('login-wrap').style.display = 'none';
+    document.getElementById('admin-wrap').classList.add('show');
+    seedDemoData();
+    loadReservations();
+    renderCal();
+  } else {
+    document.getElementById('lerr').textContent = 'Mot de passe incorrect.';
+  }
+}
+function logout() {
+  document.getElementById('login-wrap').style.display = 'flex';
+  document.getElementById('admin-wrap').classList.remove('show');
+  document.getElementById('lpwd').value = '';
+}
+document.getElementById('lpwd').addEventListener('keypress', e => { if(e.key==='Enter') login(); });
+
+/* ─── NAVIGATION ─── */
+function showView(id, btn) {
+  document.querySelectorAll('.view-section').forEach(v => v.classList.remove('show'));
+  document.querySelectorAll('.anav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('show');
+  btn.classList.add('active');
+  if (id === 'agenda') renderCal();
+  if (id === 'reservations') loadReservations();
+}
+
+/* ─── RÉSERVATIONS ─── */
+function getResas() { return JSON.parse(localStorage.getItem('hbsk_reservations') || '[]'); }
+function saveResas(arr) { localStorage.setItem('hbsk_reservations', JSON.stringify(arr)); }
+
+function loadReservations() {
+  const all = getResas();
+  const attente = all.filter(r => r.statut === 'en attente');
+  const accepte = all.filter(r => r.statut === 'accepté');
+  const refuse = all.filter(r => r.statut === 'refusé');
+
+  document.getElementById('count-attente').textContent = '(' + attente.length + ')';
+  document.getElementById('count-accepte').textContent = '(' + accepte.length + ')';
+  document.getElementById('count-refuse').textContent = '(' + refuse.length + ')';
+
+  document.getElementById('list-attente').innerHTML = renderList(attente, true);
+  document.getElementById('list-accepte').innerHTML = renderList(accepte, false);
+  document.getElementById('list-refuse').innerHTML = renderList(refuse, false);
+
+  // Stats
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card"><div class="stat-n" style="color:#F59E0B">${attente.length}</div><div class="stat-l">En attente</div></div>
+    <div class="stat-card"><div class="stat-n" style="color:#10B981">${accepte.length}</div><div class="stat-l">Acceptées</div></div>
+    <div class="stat-card"><div class="stat-n" style="color:#EF4444">${refuse.length}</div><div class="stat-l">Refusées</div></div>
+    <div class="stat-card"><div class="stat-n" style="color:#6B3528">${all.length}</div><div class="stat-l">Total</div></div>
+  `;
+}
+
+function renderList(list, showActions) {
+  if (!list.length) return '<div class="empty-col">Aucune réservation</div>';
+  return list.map(r => {
+    const dateF = r.date ? new Date(r.date + 'T00:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}) : '—';
+    const badge = r.statut === 'en attente' ? 'badge-attente' : r.statut === 'accepté' ? 'badge-accepte' : 'badge-refuse';
+    const actions = showActions ? `
+      <div class="rc-actions">
+        <button class="btn-accept" onclick="updateResa(${r.id},'accepté')">✅ Accepter</button>
+        <button class="btn-refuse" onclick="updateResa(${r.id},'refusé')">❌ Refuser</button>
+        <button class="btn-delete" onclick="deleteResa(${r.id})">🗑️</button>
+      </div>` : `<div class="rc-actions"><button class="btn-delete" onclick="deleteResa(${r.id})">🗑️ Supprimer</button></div>`;
+    return `
+    <div class="resa-card ${r.statut === 'en attente' ? 'attente' : r.statut === 'accepté' ? 'accepte' : 'refuse'}">
+      <span class="rc-badge ${badge}">${r.statut}</span>
+      <div class="rc-nom">${r.nom}</div>
+      <div class="rc-svc">${r.service}</div>
+      <div class="rc-info">
+        📅 <span>${dateF}</span> à <span>${r.heure}</span><br>
+        📞 <span>${r.tel}</span><br>
+        ✉️ <span>${r.email}</span><br>
+        🚗 Déplacement : <span>${r.deplacement || 'Non'}</span>${r.adresse ? `<br>📍 Adresse : <span style="color:var(--gold)">${r.adresse}</span>` : ''}
+      </div>
+      <div class="rc-capture">💳 Acompte payé · <a href="#" onclick="alert('En production, la capture sera affichée ici.\\nFichier: ${r.capture}');return false">Voir capture (${r.capture})</a></div>
+      ${actions}
+    </div>`;
+  }).join('');
+}
+
+function updateResa(id, statut) {
+  const arr = getResas();
+  const idx = arr.findIndex(r => r.id === id);
+  if (idx === -1) return;
+  arr[idx].statut = statut;
+  saveResas(arr);
+
+  if (statut === 'accepté') {
+    // Bloquer le créneau
+    const r = arr[idx];
+    localStorage.setItem('hbsk_slot_' + r.date + '_' + r.heure, '1');
+  }
+
+  // En prod : envoyer email via EmailJS ici
+
+  loadReservations();
+  alert(statut === 'accepté' ? '✅ Réservation acceptée !' : '❌ Réservation refusée.');
+}
+
+function deleteResa(id) {
+  if (!confirm('Supprimer cette réservation ?')) return;
+  const arr = getResas().filter(r => r.id !== id);
+  saveResas(arr);
+  loadReservations();
+}
+
+/* ─── CALENDRIER BLOCAGE ─── */
+let weekOff = 0;
+function slotKey(d, t) { return 'hbsk_slot_' + d + '_' + t; }
+function isBlocked(d, t) { return localStorage.getItem(slotKey(d,t)) === '1'; }
+function isTaken(d, t) {
+  return getResas().some(r => r.date === d && r.heure === t && r.statut !== 'refusé');
+}
+function isPast(date, t) {
+  const [h,m] = t.split(':').map(Number);
+  const d = new Date(date); d.setHours(h,m,0,0);
+  return d < new Date();
+}
+function getWeekDates(off) {
+  const now = new Date(), day = now.getDay();
+  const mon = new Date(now);
+  mon.setDate(now.getDate() - (day===0?6:day-1) + off*7);
+  mon.setHours(0,0,0,0);
+  return Array.from({length:7},(_,i) => { const d=new Date(mon); d.setDate(mon.getDate()+i); return d; });
+}
+function fmt(d) { return d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit'}); }
+function isoDate(d) { return d.toISOString().split('T')[0]; }
+
+function toggleSlot(iso, t) {
+  const k = slotKey(iso, t);
+  if (localStorage.getItem(k) === '1') localStorage.removeItem(k);
+  else localStorage.setItem(k,'1');
+  renderCal();
+}
+
+function changeWeek(n) { weekOff += n; renderCal(); }
+
+function renderCal() {
+  const dates = getWeekDates(weekOff);
+  document.getElementById('wklabel').textContent = fmt(dates[0]) + ' — ' + fmt(dates[6]);
+  let html = '<div class="ch">Heure</div>';
+  dates.forEach((d,i) => {
+    html += `<div class="ch">${JOURS[i]}<br><small>${fmt(d)}</small></div>`;
+  });
+  TIMES.forEach(t => {
+    html += `<div class="ct">${t}</div>`;
+    dates.forEach(d => {
+      const iso = isoDate(d);
+      const past = isPast(d, t);
+      const taken = isTaken(iso, t);
+      const blocked = isBlocked(iso, t);
+      if (past) {
+        html += `<div class="cs passe">—</div>`;
+      } else if (taken) {
+        html += `<div class="cs pris" title="Réservation existante">📅</div>`;
+      } else if (blocked) {
+        html += `<div class="cs bloque" onclick="toggleSlot('${iso}','${t}')">Bloqué</div>`;
+      } else {
+        html += `<div class="cs dispo" onclick="toggleSlot('${iso}','${t}')">Dispo</div>`;
+      }
+    });
+  });
+  document.getElementById('cal').innerHTML = html;
+}
+</script>
+</body>
+</html>
